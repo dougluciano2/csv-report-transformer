@@ -1,4 +1,7 @@
 const FILE = require("fs");
+const { toZip } = require("../utils/zip-utils");
+const PATH = require("path");
+
 
 const {
     EVENT_01_HEADERS,
@@ -22,7 +25,11 @@ function toCSV(fileName, headers, rows){
     FILE.writeFileSync(fileName, CSV, "utf-8");
 }
 
-function exportEventFiles(inputFilePath, outputDir){
+async function exportEventFiles(inputFilePath, outputDir){
+
+    if(!FILE.existsSync(outputDir)){
+        FILE.mkdirSync(outputDir, { recursive: true });
+    }
 
     const FILE_CONTENT = FILE.readFileSync(inputFilePath, "utf-8");
 
@@ -63,6 +70,35 @@ function exportEventFiles(inputFilePath, outputDir){
 
     toCSV(`${outputDir}/evento05.csv`, EVENT_05_HEADERS, EVENT_05_ROWS);
     console.log(`Evento 05: ${EVENT_05_ROWS.length} registros exportados.`);
+
+    const FILES = [
+        {
+            name: "evento01.csv",
+            path: PATH.join(outputDir, "evento01.csv")
+        },
+        {
+            name: "evento02.csv",
+            path: PATH.join(outputDir, "evento02.csv")
+        },
+        {
+            name: "evento03.csv",
+            path: PATH.join(outputDir, "evento03.csv")
+        },
+        {
+            name: "evento04.csv",
+            path: PATH.join(outputDir, "evento04.csv")
+        },
+        {
+            name: "evento05.csv",
+            path: PATH.join(outputDir, "evento05.csv")
+        }
+    ];
+
+    await toZip(PATH.join(outputDir, "relatorio-eventos.zip"), FILES);
+
+    FILES.forEach(file => {
+        FILE.unlinkSync(file.path);
+    });
 
     return {
 
